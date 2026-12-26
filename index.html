@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-r4DpvqJVjxNC5OgHylyGO2UEGGLTMUL4kIS+6ZSqgfs='; base-uri 'none'; form-action 'none'">
+<title>Vega</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; font: 400 17px/1.5 system-ui, sans-serif; }
+  p { margin: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<p id="frase" role="status">Abra o Vega para conectar uma conta.</p>
+<script>
+// A Meta só devolve o login para um endereço https. Esta página repassa a resposta ao Vega aberto neste computador e não guarda nada.
+const q = new URLSearchParams(location.search), estado = q.get("state") || "";
+const porta = Number((/^(\d{4,5})\.[\w-]{20,}$/.exec(estado) || [])[1]);
+if (porta >= 1024 && porta <= 65535) {
+  const leva = new URLSearchParams();
+  for (const k of ["code", "state", "error", "error_reason", "error_description"]) if (q.has(k)) leva.set(k, q.get(k));
+  history.replaceState(null, "", location.pathname);
+  document.getElementById("frase").textContent = "Voltando ao Vega…";
+  location.replace(`http://localhost:${porta}/instagram/volta?${leva}`);
+}
+</script>
+</body>
+</html>
